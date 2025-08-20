@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>用户类型 - memo</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <div class="logo">
+            <img src="{{ url_for('static', filename='images/logo.svg') }}" alt="memo Logo">
+        </div>
+        <div class="onboarding-content">
+            <h1>What are you building?</h1>
+            <p>Let's tailor your experience with resources and features specific to your use case</p>
+            
+            <form action="{{ url_for('main.onboarding') }}" method="post">
+                <div class="user-type-selection">
+                    <div class="selection-cards">
+                        <div class="card technical">
+                            <input type="radio" id="technical" name="user_type" value="Technical" checked>
+                            <label for="technical">
+                                <div class="card-content">
+                                    <div class="code-lines"></div>
+                                    <h2>Technical</h2>
+                                    <p>I write code or develop software</p>
+                                </div>
+                            </label>
+                        </div>
+                        
+                        <div class="card non-technical">
+                            <input type="radio" id="non-technical" name="user_type" value="Non-Technical">
+                            <label for="non-technical">
+                                <div class="card-content">
+                                    <div class="placeholder-blocks"></div>
+                                    <h2>Non-Technical</h2>
+                                    <p>I don't write code, but I work with software and technology</p>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <div class="navigation-buttons">
+                        <button type="submit" class="next-button">Next →</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>

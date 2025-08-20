@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title data-translate="edit_scene_title">编辑场景 - Metamind</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/animations.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/modern.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="icon" href="{{ url_for("static", filename="images/favicon.ico") }}" type="image/x-icon">
+    <script src="{{ url_for("static", filename="js/language.js") }}"></script>
+</head>
+<body>
+    <div class="app-container">
+        <header class="app-header">
+            <div class="header-left">
+                <a href="{{ url_for('main.dashboard') }}" class="logo">
+                    <img src="{{ url_for('static', filename='images/metamind_logo.svg') }}" alt="Metamind Logo" class="logo-img">
+                    <span class="logo-text">Metamind</span>
+                </a>
+            </div>
+            <div class="header-right">
+                <button class="avatar-btn" id="avatar-btn">
+                    <span class="avatar">{{ user.username[0] }}</span>
+                    <div class="dropdown-menu" id="avatar-dropdown">
+                        <a href="{{ url_for("main.settings") }}" class="dropdown-item">
+                            <i class="fas fa-cog"></i> <span data-translate="settings">设置</span>
+                        </a>
+                        <a href="{{ url_for("main.logout") }}" class="dropdown-item">
+                            <i class="fas fa-sign-out-alt"></i> <span data-translate="logout">退出登录</span>
+                        </a>
+                    </div>
+                </button>
+            </div>
+        </header>
+
+        <main class="main-content">
+            <div class="scene-form-container edit-form">
+                <div class="scene-form-header">
+                    <h1 data-translate="edit_your_scene">编辑您的场景</h1>
+                    <p data-translate="update_scene_info_desc">更新场景信息，更改标签和描述</p>
+                </div>
+                
+                <form class="scene-form" action="{{ url_for('main.edit_scene', scene_id=scene.id) }}" method="post">
+                    <div class="form-group">
+                        <label for="name" data-translate="scene_name">场景名称</label>
+                        <input type="text" id="name" name="name" value="{{ scene.name }}" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="tags" data-translate="tags">标签</label>
+                        <input type="text" id="tags" name="tags" value="{{ scene.tags }}" placeholder="用逗号分隔，例如：科学,教育,物理" data-translate="tags_placeholder">
+                        <div class="form-hint">{{ scene.tags|length if scene.tags else 0 }}/50</div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="description" data-translate="description">描述</label>
+                        <textarea id="description" name="description" placeholder="您的场景会如何介绍自己？" data-translate="description_placeholder" rows="4">{{ scene.description }}</textarea>
+                        <div class="form-hint">{{ scene.description|length if scene.description else 0 }}/500</div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="reply_example" data-translate="reply_example">回复示例</label>
+                        <textarea id="reply_example" name="reply_example" placeholder="例如：您好，我是您的科学顾问，可以回答您关于物理学的任何问题。" data-translate="reply_example_placeholder" rows="4">{{ scene.reply_example }}</textarea>
+                        <div class="form-hint">{{ scene.reply_example|length if scene.reply_example else 0 }}/4096</div>
+                    </div>
+                    
+                    <div class="form-actions">
+                        <a href="{{ url_for("main.view_scene", scene_id=scene.id) }}" class="btn-secondary hover-effect" data-translate="cancel">取消</a>
+                        <button type="submit" class="btn-primary hover-effect" data-translate="save_changes">保存更改</button>
+                    </div>
+                </form>
+            </div>
+        </main>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/theme.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+</body>
+</html>

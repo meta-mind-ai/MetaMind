@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Metamind</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/animations.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/modern.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="icon" href="{{ url_for('static', filename='images/favicon.ico') }}" type="image/x-icon">
+</head>
+<body>
+    <div class="app-container">
+        <header class="app-header">
+            <div class="header-left">
+                <a href="{{ url_for('main.dashboard') }}" class="logo">
+                    <img src="{{ url_for('static', filename='images/metamind_logo.svg') }}" alt="Metamind Logo" class="logo-img">
+                    <span class="logo-text">Metamind</span>
+                </a>
+            </div>
+            <div class="header-right">
+                <button class="avatar-btn" id="avatar-btn">
+                    <span class="avatar">{{ user.username[0] }}</span>
+                    <div class="dropdown-menu" id="avatar-dropdown">
+                        <a href="{{ url_for('main.settings') }}" class="dropdown-item">
+                            <i class="fas fa-cog"></i> <span data-translate="settings">设置</span>
+                        </a>
+                        <a href="{{ url_for('main.logout') }}" class="dropdown-item">
+                            <i class="fas fa-sign-out-alt"></i> <span data-translate="logout">退出登录</span>
+                        </a>
+                    </div>
+                </button>
+            </div>
+        </header>
+
+        <main class="main-content">
+            <div class="scene-list">
+                <div class="scene-list-header">
+                    <a href="{{ url_for('main.create_scene') }}" class="create-btn pulse-effect">
+                        <span class="icon">+</span> <span data-translate="create_scene">创建场景</span>
+                    </a>
+                </div>
+                <div class="scene-search">
+                    <input type="text" placeholder="搜索场景..." id="scene-search-input" data-translate="search_scenes">
+                </div>
+                <div class="scene-items">
+                    {% if scenes %}
+                        {% for scene in scenes %}
+                            <a href="{{ url_for('main.view_scene', scene_id=scene.id) }}" class="scene-item">
+                                <div class="scene-avatar" style="background-color: {{ '#%02x%02x%02x' % (scene.id * 50 % 255, scene.id * 30 % 255, scene.id * 70 % 255) }}">
+                                    {{ scene.name[0] }}
+                                </div>
+                                <div class="scene-info">
+                                    <div class="scene-name">{{ scene.name }}</div>
+                                    <div class="scene-description">{{ scene.description[:30] + '...' if scene.description and scene.description|length > 30 else scene.description }}</div>
+                                </div>
+                            </a>
+                        {% endfor %}
+                    {% else %}
+                        <div class="empty-state">
+                            <p data-translate="no_scenes_yet">您还没有创建任何场景</p>
+                            <p data-translate="click_create_to_start">点击"创建场景"按钮开始</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="content-area">
+                <div class="welcome-message">
+                    <h1 data-translate="welcome">欢迎使用 Metamind</h1>
+                    <p data-translate="select_scene_or_create">选择一个场景开始聊天，或者创建一个新场景</p>
+                    <div class="feature-cards">
+                        <div class="feature-card hover-effect">
+                            <div class="feature-icon">🔍</div>
+                            <div class="feature-title" data-translate="create_scene">创建场景</div>
+                            <div class="feature-desc" data-translate="create_scene_desc">定义您的专属场景，设置标签和描述</div>
+                        </div>
+                        <div class="feature-card hover-effect">
+                            <div class="feature-icon">💬</div>
+                            <div class="feature-title" data-translate="smart_chat">智能对话</div>
+                            <div class="feature-desc" data-translate="smart_chat_desc">与AI进行自然、流畅的对话交流</div>
+                        </div>
+                        <div class="feature-card hover-effect">
+                            <div class="feature-icon">📊</div>
+                            <div class="feature-title" data-translate="multi_scene_management">多场景管理</div>
+                            <div class="feature-desc" data-translate="multi_scene_management_desc">创建和管理多个不同主题的场景</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/language.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/theme.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+</body>
+</html>

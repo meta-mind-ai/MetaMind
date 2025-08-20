@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>选择用例 - Metamind</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/modern.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="icon" href="{{ url_for('static', filename='images/favicon.ico') }}" type="image/x-icon">
+</head>
+<body>
+    <div class="container">
+        <div class="logo">
+            <img src="{{ url_for('static', filename='images/metamind_logo.svg') }}" alt="Metamind Logo" style="height: 60px;">
+        </div>
+        <div class="use-case-content">
+            <h1>您正在构建什么？</h1>
+            <p>让我们根据您的使用场景，提供定制的资源和功能</p>
+            
+            <form action="{{ url_for('main.use_case') }}" method="post">
+                <div class="form-section">
+                    <label>选择一项*</label>
+                    <div class="use-case-options">
+                        <div class="option">
+                            <input type="radio" id="customer-support" name="use_case" value="Customer Support" checked>
+                            <label for="customer-support">
+                                <span class="icon">💬</span>
+                                客户支持
+                            </label>
+                        </div>
+                        
+                        <div class="option">
+                            <input type="radio" id="companion" name="use_case" value="Companion">
+                            <label for="companion">
+                                <span class="icon">👤</span>
+                                伴侣
+                            </label>
+                        </div>
+                        
+                        <div class="option">
+                            <input type="radio" id="healthcare" name="use_case" value="Healthcare">
+                            <label for="healthcare">
+                                <span class="icon">❤️</span>
+                                医疗健康
+                            </label>
+                        </div>
+                        
+                        <div class="option">
+                            <input type="radio" id="ecommerce" name="use_case" value="eCommerce">
+                            <label for="ecommerce">
+                                <span class="icon">🛒</span>
+                                电子商务
+                            </label>
+                        </div>
+                        
+                        <div class="option custom">
+                            <input type="radio" id="custom" name="use_case" value="custom">
+                            <label for="custom">
+                                <input type="text" placeholder="输入您自己的用例" class="custom-input">
+                            </label>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="form-section">
+                    <label for="company-name">您的公司</label>
+                    <input type="text" id="company-name" name="company_name" placeholder="输入您的公司名称" required>
+                </div>
+                
+                <div class="navigation-buttons">
+                    <button type="submit" class="next-button">继续前往仪表板 →</button>
+                    <a href="{{ url_for('main.dashboard') }}" class="back-button">返回</a>
+                </div>
+            </form>
+        </div>
+    </div>
+    <script src="{{ url_for('static', filename='js/theme.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            if (window.MetamindTheme) {
+                window.MetamindTheme.applyTheme();
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ scene.name }} - Metamind</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/chat.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/animations.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/modern.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="icon" href="{{ url_for('static', filename='images/favicon.ico') }}" type="image/x-icon">
+</head>
+<body>
+    <div class="app-container">
+        <header class="app-header">
+            <div class="header-left">
+                <a href="{{ url_for('main.dashboard') }}" class="logo">
+                    <img src="{{ url_for('static', filename='images/metamind_logo.svg') }}" alt="Metamind Logo" class="logo-img">
+                    <span class="logo-text">Metamind</span>
+                </a>
+            </div>
+            <div class="header-right">
+                <button class="avatar-btn" id="avatar-btn">
+                    <span class="avatar">{{ user.username[0] }}</span>
+                    <div class="dropdown-menu" id="avatar-dropdown">
+                        <a href="{{ url_for('main.settings') }}" class="dropdown-item">
+                            <i class="fas fa-cog"></i> 设置
+                        </a>
+                        <a href="{{ url_for('main.logout') }}" class="dropdown-item">
+                            <i class="fas fa-sign-out-alt"></i> 退出登录
+                        </a>
+                    </div>
+                </button>
+            </div>
+        </header>
+
+        <main class="main-content">
+            <div class="scene-list">
+                <div class="scene-list-header">
+                    <a href="{{ url_for('main.create_scene') }}" class="create-btn pulse-effect">
+                        <span class="icon">+</span> 创建场景
+                    </a>
+                </div>
+                <div class="scene-search">
+                    <input type="text" placeholder="搜索场景..." id="scene-search-input">
+                </div>
+                <div class="scene-items" id="scene-items">
+                    {% if scenes %}
+                        {% for s in scenes %}
+                            <a href="{{ url_for('main.view_scene', scene_id=s.id) }}" class="scene-item {% if s.id == scene.id %}active{% endif %}">
+                                <div class="scene-avatar" style="background-color: #{{ '%02x%02x%02x' | format(s.id * 50 % 255, s.id * 30 % 255, s.id * 70 % 255) }}">
+                                    {{ s.name[0] }}
+                                </div>
+                                <div class="scene-info">
+                                    <div class="scene-name">{{ s.name }}</div>
+                                    <div class="scene-description">{{ s.description[:30] + '...' if s.description and s.description|length > 30 else s.description }}</div>
+                                </div>
+                            </a>
+                        {% endfor %}
+                    {% else %}
+                        <div class="empty-state">
+                            <p>您还没有创建任何场景</p>
+                            <p>点击"创建场景"按钮开始</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="chat-container">
+                <div class="chat-header">
+                    <div class="chat-scene-info">
+                        <div class="scene-avatar" style="background-color: #{{ '%02x%02x%02x' | format(scene.id * 50 % 255, scene.id * 30 % 255, scene.id * 70 % 255) }}">
+                            {{ scene.name[0] }}
+                        </div>
+                        <div class="scene-title">{{ scene.name }}</div>
+                    </div>
+                    <div class="chat-actions">
+                        <button class="action-btn hover-effect" id="metamind-memory-btn" title="查看AI记忆">
+                            <i class="fas fa-brain"></i> AI记忆
+                        </button>
+                        <button class="action-btn hover-effect" id="metamind-debug-btn" title="开启调试模式">
+                            <i class="fas fa-bug"></i> 调试
+                        </button>
+                        <a href="{{ url_for('main.edit_scene', scene_id=scene.id) }}" class="action-btn hover-effect">编辑</a>
+                        <button class="action-btn hover-effect" id="clear-chat-btn">清空聊天</button>
+                        <form id="delete-form" action="{{ url_for('main.delete_scene', scene_id=scene.id) }}" method="post" style="display: inline;">
+                            <button type="button" class="action-btn danger hover-effect" id="delete-scene-btn">删除场景</button>
+                        </form>
+                    </div>
+                </div>
+                
+                <div class="chat-messages" id="chat-messages">
+                    {% if messages %}
+                        {% for message in messages %}
+                            <div class="message {% if message.sender_type == 'user' %}user-message{% else %}ai-message{% endif %}">
+                                <div class="message-avatar">
+                                    {% if message.sender_type == 'user' %}
+                                        {{ user.username[0] }}
+                                    {% else %}
+                                        {{ scene.name[0] }}
+                                    {% endif %}
+                                </div>                                <div class="message-content">
+                                    {% if message.sender_type == 'ai' %}
+                                        <div class="message-text markdown-content">{{ message.content|markdown }}</div>
+                                    {% else %}
+                                        <div class="message-text">{{ message.content }}</div>
+                                    {% endif %}
+                                    <div class="message-time">{{ message.timestamp.strftime('%Y-%m-%d %H:%M:%S') }}</div>
+                                </div>                            </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="welcome-message">
+                            <h2>欢迎与 {{ scene.name }} 聊天</h2>
+                            {% if scene.description %}
+                                <p>{{ scene.description }}</p>
+                            {% endif %}
+                            <p>开始发送消息吧！</p>
+                        </div>
+                    {% endif %}
+                </div>
+                
+                <div class="chat-input-container">
+                    <textarea id="chat-input" placeholder="输入消息..." rows="1"></textarea>
+                    <button id="send-message-btn" class="hover-effect">发送</button>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        const sceneId = {{ scene.id|safe }};
+        document.addEventListener('DOMContentLoaded', function() {
+            const sceneItems = document.getElementById('scene-items');
+            const emptyState = sceneItems.querySelector('.empty-state');
+            const sceneLinks = sceneItems.querySelectorAll('.scene-item');
+            if (sceneLinks.length > 0 && emptyState) {
+                emptyState.style.display = 'none';
+            }
+        });
+    </script>
+    <script src="{{ url_for('static', filename='js/theme.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>    
+    <script src="{{ url_for('static', filename='js/marked.min.js') }}"></script>
+    <script>
+        // 确保marked库已加载
+        if (typeof marked === 'undefined') {
+            console.error('Marked library not loaded!');
+        }
+    </script>
+    <script src="{{ url_for('static', filename='js/chat.js') }}"></script>
+</body>
+</html>
+

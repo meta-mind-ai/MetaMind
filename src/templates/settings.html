@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>设置 - Metamind</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/animations.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/modern.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link rel="icon" href="{{ url_for('static', filename='images/favicon.ico') }}" type="image/x-icon">
+    <script src="{{ url_for('static', filename='js/language.js') }}"></script>
+</head>
+<body>
+    <div class="app-container">
+        <header class="app-header">
+            <div class="header-left">
+                <a href="{{ url_for('main.dashboard') }}" class="logo">
+                    <img src="{{ url_for('static', filename='images/metamind_logo.svg') }}" alt="Metamind Logo" class="logo-img">
+                    <span class="logo-text">Metamind</span>
+                </a>
+            </div>
+            <div class="header-right">
+                <button class="avatar-btn" id="avatar-btn">
+                    <span class="avatar">{{ user.username[0] }}</span>
+                    <div class="dropdown-menu" id="avatar-dropdown">
+                        <a href="{{ url_for('main.settings') }}" class="dropdown-item">
+                            <i class="fas fa-cog"></i> <span data-translate="settings">设置</span>
+                        </a>
+                        <a href="{{ url_for('main.logout') }}" class="dropdown-item">
+                            <i class="fas fa-sign-out-alt"></i> <span data-translate="logout">退出登录</span>
+                        </a>
+                    </div>
+                </button>
+            </div>
+        </header>
+
+        <main class="main-content">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    <div class="flash-messages">
+                        {% for category, message in messages %}
+                            <div class="flash-message {{ category }}">
+                                <span class="message-text">
+                                    {% if category == 'success' %}
+                                        <i class="fas fa-check-circle"></i>
+                                    {% elif category == 'error' %}
+                                        <i class="fas fa-exclamation-circle"></i>
+                                    {% elif category == 'warning' %}
+                                        <i class="fas fa-exclamation-triangle"></i>
+                                    {% else %}
+                                        <i class="fas fa-info-circle"></i>
+                                    {% endif %}
+                                    {{ message }}
+                                </span>
+                                <button class="close-btn">&times;</button>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            {% endwith %}
+            
+            <div class="settings-sidebar">
+                <div class="settings-nav">
+                    <a href="#profile" class="settings-nav-item active" data-target="profile-section">
+                        <i class="fas fa-user"></i> <span data-translate="profile">个人资料</span>
+                    </a>
+                    <a href="#preferences" class="settings-nav-item" data-target="preferences-section">
+                        <i class="fas fa-sliders-h"></i> <span data-translate="preferences">偏好设置</span>
+                    </a>
+                    <a href="#account" class="settings-nav-item" data-target="account-section">
+                        <i class="fas fa-shield-alt"></i> <span data-translate="account">账户设置</span>
+                    </a>
+                    <a href="#api" class="settings-nav-item" data-target="api-section">
+                        <i class="fas fa-code"></i> <span data-translate="api_settings">API 设置</span>
+                    </a>
+                </div>
+                <div class="settings-footer">
+                    <a href="{{ url_for('main.dashboard') }}" class="back-to-dashboard hover-effect">
+                        <i class="fas fa-arrow-left"></i> <span data-translate="back_to_dashboard">返回仪表板</span>
+                    </a>
+                </div>
+            </div>
+
+            <div class="settings-content">
+                <div id="profile-section" class="settings-section active">
+                    <div class="settings-header">
+                        <h1 data-translate="profile_header"><i class="fas fa-user-circle"></i> 个人资料</h1>
+                        <p data-translate="profile_desc">管理您的个人信息和账户设置</p>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="card-body">
+                            <form class="settings-form" action="{{ url_for('main.update_profile') }}" method="post">
+                                <div class="form-group">
+                                    <label for="username" class="form-label" data-translate="username">用户名</label>
+                                    <input type="text" id="username" name="username" value="{{ user.username }}" class="form-control" required>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label for="company_name" class="form-label" data-translate="company_name">公司/组织名称</label>
+                                    <input type="text" id="company_name" name="company_name" value="{{ user.company_name }}" class="form-control">
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label for="user_type" class="form-label" data-translate="user_type">用户类型</label>
+                                    <select id="user_type" name="user_type" class="form-control form-select">
+                                        <option value="Technical" {% if user.user_type == 'Technical' %}selected{% endif %} data-translate="technical">技术型用户</option>
+                                        <option value="Non-Technical" {% if user.user_type == 'Non-Technical' %}selected{% endif %} data-translate="non_technical">非技术型用户</option>
+                                    </select>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label for="use_case" class="form-label" data-translate="use_case">使用场景</label>
+                                    <select id="use_case" name="use_case" class="form-control form-select">
+                                        <option value="Customer Support" {% if user.use_case == 'Customer Support' %}selected{% endif %} data-translate="customer_support">客户支持</option>
+                                        <option value="Companion" {% if user.use_case == 'Companion' %}selected{% endif %} data-translate="companion">伴侣</option>
+                                        <option value="Healthcare" {% if user.use_case == 'Healthcare' %}selected{% endif %} data-translate="healthcare">医疗健康</option>
+                                        <option value="eCommerce" {% if user.use_case == 'eCommerce' %}selected{% endif %} data-translate="ecommerce">电子商务</option>
+                                        <option value="Other" {% if user.use_case and user.use_case not in ['Customer Support', 'Companion', 'Healthcare', 'eCommerce'] %}selected{% endif %} data-translate="other">其他</option>
+                                    </select>
+                                </div>
+                                
+                                <div class="form-actions">
+                                    <button type="submit" class="btn btn-primary">
+                                        <i class="fas fa-save"></i> <span data-translate="save">保存更改</span>
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+                
+                <div id="preferences-section" class="settings-section">
+                    <div class="settings-header">
+                        <h1 data-translate="preferences_header"><i class="fas fa-sliders-h"></i> 偏好设置</h1>
+                        <p data-translate="preferences_desc">自定义您的使用体验和界面外观</p>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="card-body">
+                            <form class="settings-form" action="{{ url_for('main.update_preferences') }}" method="post">
+                                <div class="form-group">
+                                    <label class="form-label" data-translate="theme">界面主题</label>
+                                    <div class="theme-options">
+                                        <label class="theme-option">
+                                            <input type="radio" name="theme" value="light" checked>
+                                            <span class="theme-preview light-theme"></span>
+                                            <span class="theme-name" data-translate="light_theme">浅色</span>
+                                        </label>
+                                        <label class="theme-option">
+                                            <input type="radio" name="theme" value="dark">
+                                            <span class="theme-preview dark-theme"></span>
+                                            <span class="theme-name" data-translate="dark_theme">深色</span>
+                                        </label>
+                                        <label class="theme-option">
+                                            <input type="radio" name="theme" value="system">
+                                            <span class="theme-preview system-theme"></span>
+                                            <span class="theme-name" data-translate="system_theme">跟随系统</span>
+                                        </label>
+                                    </div>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label class="form-label" data-translate="notifications">通知设置</label>
+                                    <div class="checkbox-group">
+                                        <label class="form-check">
+                                            <input type="checkbox" name="notifications_new_message" class="form-check-input" checked>
+                                            <span data-translate="new_message_notifications">新消息通知</span>
+                                        </label>
+                                        <label class="form-check">
+                                            <input type="checkbox" name="notifications_updates" class="form-check-input" checked>
+                                            <span data-translate="system_update_notifications">系统更新通知</span>
+                                        </label>
+                                        <label class="form-check">
+                                            <input type="checkbox" name="notifications_tips" class="form-check-input">
+                                            <span data-translate="tips_notifications">使用技巧通知</span>
+                                        </label>
+                                    </div>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label class="form-label" data-translate="language">界面语言</label>
+                                    <div class="language-selector">
+                                        <div class="language-options">
+                                            <label class="language-option">
+                                                <input type="radio" name="language" value="zh-CN" checked>
+                                                <span class="language-flag">🇨🇳</span>
+                                                <span class="language-name">简体中文</span>
+                                            </label>
+                                            <label class="language-option">
+                                                <input type="radio" name="language" value="en-US">
+                                                <span class="language-flag">🇺🇸</span>
+                                                <span class="language-name">English</span>
+                                            </label>
+                                        </div>
+                                        <div class="language-preview">
+                                            <div class="preview-text" id="language-preview">
+                                                <span class="preview-label" data-translate="preview">预览：</span>
+                                                <span class="preview-content" data-translate="welcome">欢迎使用 Metamind</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="form-actions">
+                                    <button type="submit" class="btn btn-primary">
+                                        <i class="fas fa-save"></i> <span data-translate="save_changes">保存更改</span>
+                                    </button>
+                                    <button type="reset" class="btn btn-secondary">
+                                        <i class="fas fa-undo"></i> <span data-translate="reset">重置</span>
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+                
+                <div id="account-section" class="settings-section">
+                    <div class="settings-header">
+                        <h1 data-translate="account_header"><i class="fas fa-shield-alt"></i> 账户设置</h1>
+                        <p data-translate="account_desc">管理您的账户信息和安全选项</p>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="card-header">
+                            <h2 data-translate="account_security_header"><i class="fas fa-lock"></i> 账户安全</h2>
+                        </div>
+                        <div class="card-body">
+                            <div class="account-info">
+                                <div class="info-item">
+                                    <i class="fas fa-calendar-alt"></i>
+                                    <span data-translate="account_created_on">账户创建于: <strong>{{ user.created_at.strftime("%Y-%m-%d") }}</strong></span>
+                                </div>
+                                <div class="info-item">
+                                    <i class="fas fa-clock"></i>
+                                    <span data-translate="last_login_time">上次登录时间: <strong>{{ user.last_login.strftime("%Y-%m-%d %H:%M") if user.last_login else "未知" }}</strong></span>
+                                </div>
+                            </div>
+                            
+                            <div class="form-actions">
+                                <button type="button" class="btn btn-secondary">
+                                    <i class="fas fa-key"></i> <span data-translate="change_password">修改密码</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div> class="fas fa-trash-alt"></i> 删除账户
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="card-header">
+                            <h2><i class="fas fa-database"></i> 数据管理</h2>
+                        </div>
+                        <div class="card-body">
+                            <p>管理您的数据和隐私设置</p>
+                            
+                            <div class="form-actions">
+                                <button type="button" class="btn btn-secondary">
+                                    <i class="fas fa-file-export"></i> 导出数据
+                                </button>
+                                <button type="button" class="btn btn-secondary">
+                                    <i class="fas fa-eraser"></i> 清除所有聊天记录
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="card-header">
+                            <h2><i class="fas fa-bell"></i> 通知偏好</h2>
+                        </div>
+                        <div class="card-body">
+                            <p>管理您接收通知的方式</p>
+                            
+                            <div class="form-group">
+                                <label class="form-label">接收通知方式</label>
+                                <div class="checkbox-group">
+                                    <label class="form-check">
+                                        <input type="checkbox" class="form-check-input" checked>
+                                        <span>应用内通知</span>
+                                    </label>
+                                    <label class="form-check">
+                                        <input type="checkbox" class="form-check-input" checked>
+                                        <span>电子邮件通知</span>
+                                    </label>
+                                </div>
+                            </div>
+                            
+                            <div class="form-actions">
+                                <button type="button" class="btn btn-primary">
+                                    <i class="fas fa-save"></i> 保存偏好
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div id="api-section" class="settings-section">
+                    <div class="settings-header">
+                        <h1><i class="fas fa-code"></i> API 设置</h1>
+                        <p>管理您的API密钥和集成选项</p>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="card-header">
+                            <h2><i class="fas fa-key"></i> API 密钥</h2>
+                        </div>
+                        <div class="card-body">
+                            <p>使用API密钥可以通过编程方式访问Metamind的功能</p>
+                            
+                            <div class="api-key-display">
+                                <input type="text" value="••••••••••••••••••••••••••••••" readonly class="form-control">
+                                <button type="button" class="btn btn-icon" title="显示API密钥">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                                <button type="button" class="btn btn-icon" title="复制API密钥">
+                                    <i class="fas fa-copy"></i>
+                                </button>
+                            </div>
+                            
+                            <div class="form-actions">
+                                <button type="button" class="btn btn-secondary">
+                                    <i class="fas fa-sync-alt"></i> 重新生成API密钥
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="card-header">
+                            <h2><i class="fas fa-plug"></i> Webhook 设置</h2>
+                        </div>
+                        <div class="card-body">
+                            <p>配置Webhook以接收实时事件通知</p>
+                            
+                            <div class="form-group">
+                                <label for="webhook_url" class="form-label">Webhook URL</label>
+                                <input type="url" id="webhook_url" name="webhook_url" placeholder="https://example.com/webhook" class="form-control">
+                                <small class="form-text text-muted">输入您的Webhook URL以接收事件通知</small>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label class="form-label">事件类型</label>
+                                <div class="checkbox-group">
+                                    <label class="form-check">
+                                        <input type="checkbox" class="form-check-input" checked>
+                                        <span>消息事件</span>
+                                    </label>
+                                    <label class="form-check">
+                                        <input type="checkbox" class="form-check-input" checked>
+                                        <span>场景事件</span>
+                                    </label>
+                                    <label class="form-check">
+                                        <input type="checkbox" class="form-check-input">
+                                        <span>用户事件</span>
+                                    </label>
+                                </div>
+                            </div>
+                            
+                            <div class="form-actions">
+                                <button type="button" class="btn btn-primary">
+                                    <i class="fas fa-save"></i> 保存Webhook
+                                </button>
+                                <button type="button" class="btn btn-secondary">
+                                    <i class="fas fa-vial"></i> 测试Webhook
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="card">
+                        <div class="card-header">
+                            <h2><i class="fas fa-book"></i> API 文档</h2>
+                        </div>
+                        <div class="card-body">
+                            <p>查看我们的API文档，了解如何集成Metamind到您的应用中</p>
+                            
+                            <div class="api-docs-links">
+                                <a href="#" class="btn btn-outline">
+                                    <i class="fas fa-external-link-alt"></i> 查看API文档
+                                </a>
+                                <a href="#" class="btn btn-outline">
+                                    <i class="fas fa-code"></i> 示例代码
+                                </a>
+                                <a href="#" class="btn btn-outline">
+                                    <i class="fas fa-question-circle"></i> API支持
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/theme.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/settings.js') }}"></script>
+</body>
+</html>
